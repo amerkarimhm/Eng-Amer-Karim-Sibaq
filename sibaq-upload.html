@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سباق — حاسبة البيس والسرعة وتوقع زمن الماراثون | Eng Amer Karim · AK125</title>
+<meta name="description" content="حاسبة إيقاع الجري: أدخل المسافة والوقت، واعرف البيس لكل كيلومتر، السرعة، جدول الـsplits، وتوقع زمنك في 5K و10K ونصف الماراثون والماراثون.">
+<meta name="author" content="Eng Amer Karim">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Eng Amer Karim","identifier":"AK125","url":"https://eng-amer-karim.vercel.app/","sameAs":["https://github.com/amerkarimhm","https://www.youtube.com/@Elfolazy","https://www.instagram.com/amer_karim181","https://cv-amer.vercel.app/"]}
+</script>
+<style>
+  :root{
+    --bg:#0a0c0a; --bg2:#101410; --card:#131a13; --card2:#1a241a;
+    --line:rgba(190,240,110,.18); --line2:rgba(255,255,255,.08);
+    --lime:#bef06e; --lime2:#dcffab; --orange:#ff9d5c; --blue:#7fd4ff;
+    --txt:#f2f7ec; --dim:#a4b39c; --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1000px 520px at 84% -10%, rgba(190,240,110,.14), transparent 62%),
+      radial-gradient(900px 480px at 6% 6%, rgba(255,157,92,.10), transparent 60%),
+      var(--bg);
+    color:var(--txt);font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--lime2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+  header.site{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
+    background:linear-gradient(180deg,rgba(10,12,10,.95),rgba(10,12,10,.72));border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .ak{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--lime),#7fae35);color:#0d1405;font-weight:900;font-size:14px;
+    box-shadow:0 6px 18px rgba(190,240,110,.22)}
+  .brand .nm{font-size:15px;font-weight:700}
+  .brand .id{font-size:12px;color:var(--lime2);font-weight:600;opacity:.9}
+  nav.main{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+  nav.main a{color:var(--dim);font-size:14px;padding:8px 12px;border-radius:11px;border:1px solid transparent}
+  nav.main a:hover{color:var(--txt);background:rgba(255,255,255,.05);text-decoration:none}
+  .snd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);font-family:inherit;
+    background:rgba(255,255,255,.04);border:1px solid var(--line2);padding:7px 12px;border-radius:12px;cursor:pointer}
+  .snd[aria-pressed="true"]{color:var(--lime);border-color:rgba(190,240,110,.45);background:rgba(190,240,110,.10)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#68735f}
+  .snd[aria-pressed="true"] .dot{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+
+  .hero{border-bottom:1px solid var(--line)}
+  .hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center;padding:44px 0 40px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--lime2);
+    border:1px solid var(--line);background:rgba(190,240,110,.07);padding:5px 12px;border-radius:999px}
+  h1{font-size:clamp(30px,5vw,50px);line-height:1.25;margin:14px 0 10px;letter-spacing:-.5px}
+  h1 span{color:var(--orange)}
+  .lead{color:var(--dim);font-size:16.5px;max-width:52ch;margin:0 0 18px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.03);border:1px solid var(--line2);border-radius:14px;padding:9px 14px;min-width:104px}
+  .stat b{display:block;font-size:19px;color:var(--lime2);font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--dim)}
+
+  .scene{position:relative;height:320px;border-radius:26px;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%, #1b2a16, #080b08 72%);border:1px solid var(--line2);
+    display:grid;place-items:center}
+  .scene svg{width:min(330px,90%);height:auto}
+  #runnerDot{animation:lap 6s linear infinite}
+  @keyframes lap{
+    0%{offset-distance:0%}
+    100%{offset-distance:100%}
+  }
+  .trail{stroke-dasharray:6 10;animation:dash 2.4s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-32}}
+  .scene-cap{position:absolute;bottom:12px;inset-inline-start:14px;font-size:12.5px;color:#d7e5cd;
+    background:rgba(5,8,5,.72);border:1px solid var(--line2);padding:6px 11px;border-radius:10px}
+  .badge{position:absolute;top:12px;inset-inline-end:14px;font-size:12.5px;font-weight:700;color:#0d1405;
+    background:linear-gradient(150deg,var(--lime),#8fc63a);padding:6px 12px;border-radius:11px;font-variant-numeric:tabular-nums}
+
+  section{padding:46px 0;border-bottom:1px solid var(--line2);scroll-margin-top:78px}
+  .sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+  h2{font-size:clamp(22px,3.2vw,30px);margin:0;letter-spacing:-.3px}
+  .sec-h p{margin:0;color:var(--dim);font-size:14px;max-width:48ch}
+  .tnum{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+
+  .panel{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:20px}
+  .fields{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:13px;color:var(--dim)}
+  input[type=number],select{font-family:inherit;font-size:15px;color:var(--txt);background:var(--card2);
+    border:1px solid var(--line2);border-radius:12px;padding:11px 12px;width:100%;direction:ltr;text-align:left}
+  select{direction:rtl;text-align:right}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button.act{font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;padding:12px 18px;border-radius:13px;
+    border:1px solid var(--line);background:linear-gradient(160deg,rgba(190,240,110,.22),rgba(190,240,110,.06));color:var(--lime2)}
+  button.act:hover{border-color:var(--lime);color:#fff}
+  button.act.ghost{background:rgba(255,255,255,.03);color:var(--txt);border-color:var(--line2)}
+  .hint{font-size:12.5px;color:var(--dim);margin:12px 0 0}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:16px}
+  .kv{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:11px 13px}
+  .kv span{display:block;font-size:11.5px;color:var(--dim)}
+  .kv b{font-size:18px;color:var(--lime2);font-variant-numeric:tabular-nums}
+  .kv.hero-kv{border-color:rgba(255,157,92,.45);background:rgba(255,157,92,.10)}
+  .kv.hero-kv b{color:var(--orange);font-size:22px}
+
+  .tablewrap{margin-top:18px;overflow-x:auto;border:1px solid var(--line2);border-radius:16px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:460px}
+  thead th{text-align:right;font-size:12px;font-weight:600;color:var(--dim);background:rgba(255,255,255,.035);
+    padding:11px 13px;border-bottom:1px solid var(--line2);white-space:nowrap}
+  tbody td{padding:10px 13px;border-bottom:1px solid rgba(255,255,255,.05);font-variant-numeric:tabular-nums}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr.hi{background:rgba(190,240,110,.10);font-weight:700}
+
+  .about{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+  .about p{color:var(--dim);margin:0 0 10px}
+  .note{background:rgba(190,240,110,.08);border:1px solid rgba(190,240,110,.28);border-radius:16px;padding:16px}
+  .note b{color:var(--lime2)}
+  .note p{margin:6px 0 0;font-size:14px}
+  .note.o{background:rgba(255,157,92,.08);border-color:rgba(255,157,92,.28)}
+  .note.o b{color:var(--orange)}
+
+  footer.site{padding:26px 0 34px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--dim);font-size:13.5px}
+  .foot .who{display:flex;align-items:center;gap:10px;color:var(--txt);font-weight:600}
+
+  @media (max-width:900px){
+    .hero-in{grid-template-columns:1fr;padding:30px 0 26px}
+    .scene{height:260px;order:-1}
+    .fields{grid-template-columns:1fr 1fr}
+    .about{grid-template-columns:1fr}
+    nav.main{display:none}
+    .bar{height:58px}
+  }
+  @media (max-width:560px){
+    .fields{grid-template-columns:1fr}
+    section{padding:34px 0}
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">
+      <div class="ak">AK</div>
+      <div>
+        <div class="nm">Eng Amer Karim</div>
+        <div class="id">AK125</div>
+      </div>
+    </div>
+    <nav class="main">
+      <a href="#calc">الحاسبة</a>
+      <a href="#predict">التوقعات</a>
+      <a href="#splits">الـsplits</a>
+      <a href="#about">عن المشروع</a>
+    </nav>
+    <button class="snd" id="sndBtn" aria-pressed="false" type="button"><span class="dot"></span><span id="sndTxt">صوت: مقفول</span></button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <span class="kicker">● بيس · سرعة · splits · ماراثون</span>
+      <h1>سباق<span>.</span> اعرف بيسك<br>وزمنك المتوقع</h1>
+      <p class="lead">اكتب المسافة والوقت، والصفحة تطلع لك البيس لكل كيلومتر (ولكل ميل)، والسرعة، وجدول الـsplits كيلومتر بكيلومتر، وتوقع زمنك في 5 كيلو و10 كيلو ونصف الماراثون والماراثون لو مشيت بنفس الإيقاع.</p>
+      <div class="stats">
+        <div class="stat"><b id="stPace">5:00</b><span>البيس / كم</span></div>
+        <div class="stat"><b id="stSpeed">12.0</b><span>كم/س</span></div>
+        <div class="stat"><b id="stFull">3:30:59</b><span>ماراثون متوقع</span></div>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="badge" id="badge">10.0 كم</div>
+      <svg viewBox="0 0 330 300" role="img" aria-label="مضمار جري متحرك">
+        <defs>
+          <path id="trackPath" d="M 55 150 C 55 70, 275 70, 275 150 C 275 230, 55 230, 55 150 Z"/>
+        </defs>
+        <path d="M 55 150 C 55 70, 275 70, 275 150 C 275 230, 55 230, 55 150 Z" fill="none" stroke="rgba(190,240,110,.30)" stroke-width="26" stroke-linecap="round"/>
+        <path class="trail" d="M 55 150 C 55 70, 275 70, 275 150 C 275 230, 55 230, 55 150 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/>
+        <path d="M 75 150 C 75 88, 255 88, 255 150 C 255 212, 75 212, 75 150 Z" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/>
+        <circle r="7" fill="#ff9d5c">
+          <animateMotion dur="5.5s" repeatCount="indefinite" rotate="auto">
+            <mpath href="#trackPath"/>
+          </animateMotion>
+        </circle>
+        <circle r="14" fill="none" stroke="rgba(255,157,92,.5)" stroke-width="1.2">
+          <animateMotion dur="5.5s" repeatCount="indefinite">
+            <mpath href="#trackPath"/>
+          </animateMotion>
+        </circle>
+      </svg>
+      <div class="scene-cap" id="cap">10 كم في 50:00 — بيس 5:00 للكيلومتر</div>
+    </div>
+  </div>
+</div>
+
+<main>
+<section id="calc">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>الحاسبة</h2>
+      <p>المسافة والوقت بس. البيس والسرعة بيتحسبوا لحظيًا.</p>
+    </div>
+    <div class="panel">
+      <div class="fields">
+        <div class="field">
+          <label for="dist">المسافة</label>
+          <input id="dist" type="number" min="0.1" step="0.1" value="10">
+        </div>
+        <div class="field">
+          <label for="unit">الوحدة</label>
+          <select id="unit">
+            <option value="km" selected>كيلومتر</option>
+            <option value="mi">ميل</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hh">ساعات</label>
+          <input id="hh" type="number" min="0" max="99" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="mm">دقايق</label>
+          <input id="mm" type="number" min="0" max="59" step="1" value="50">
+        </div>
+        <div class="field">
+          <label for="ss">ثواني</label>
+          <input id="ss" type="number" min="0" max="59" step="1" value="0">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="act" id="goBtn" type="button">احسب</button>
+        <button class="act ghost" id="r5" type="button">5 كم</button>
+        <button class="act ghost" id="r10" type="button">10 كم</button>
+        <button class="act ghost" id="r21" type="button">نصف ماراثون</button>
+        <button class="act ghost" id="r42" type="button">ماراثون</button>
+      </div>
+      <div class="cards">
+        <div class="kv hero-kv"><span>البيس لكل كيلومتر</span><b id="kPace">—</b></div>
+        <div class="kv"><span>البيس لكل ميل</span><b id="kPaceMi">—</b></div>
+        <div class="kv hero-kv"><span>السرعة</span><b id="kSpeed">—</b></div>
+        <div class="kv"><span>السرعة بالميل/س</span><b id="kSpeedMi">—</b></div>
+        <div class="kv"><span>المسافة (كم)</span><b id="kKm">—</b></div>
+        <div class="kv"><span>الوقت الكلي</span><b id="kTime">—</b></div>
+        <div class="kv"><span>عدد الـsplits</span><b id="kSplits">—</b></div>
+        <div class="kv"><span>آخر جزء</span><b id="kLast">—</b></div>
+      </div>
+      <p class="hint" id="hint">البيس محسوب من المسافة والوقت اللي كتبتهم، وكل التوقعات بتفترض إنك هتمشي بنفس الإيقاع بالظبط.</p>
+    </div>
+  </div>
+</section>
+
+<section id="predict">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>توقع زمنك</h2>
+      <p>لو حافظت على نفس البيس، الزمن المتوقع للمسافات المعروفة.</p>
+    </div>
+    <div class="cards">
+      <div class="kv"><span>5 كم</span><b id="p5">—</b></div>
+      <div class="kv"><span>10 كم</span><b id="p10">—</b></div>
+      <div class="kv"><span>نصف ماراثون (21.0975)</span><b id="p21">—</b></div>
+      <div class="kv hero-kv"><span>ماراثون (42.195)</span><b id="p42">—</b></div>
+      <div class="kv"><span>البيس المطلوب لـ5 كم تحت 25:00</span><b id="q5">—</b></div>
+      <div class="kv"><span>البيس المطلوب لـماراثون تحت 4:00:00</span><b id="q42">—</b></div>
+    </div>
+    <div class="note o" style="margin-top:16px">
+      <b>التوقع ده حساب مش تنبؤ</b>
+      <p>الزمن الحقيقي بيتأثر بالتعب والإضاءة والجو والتضاريس. الأرقام دي امتداد خط مستقيم لبيسك الحالي، وبتفيد كمرجع مش كوعد.</p>
+    </div>
+  </div>
+</section>
+
+<section id="splits">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>الـsplits</h2>
+      <p>كل كيلومتر بزمنه والزمن التراكمي. آخر صف لازم يساوي الوقت الكلي.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>الكيلومتر</th><th>زمن الجزء</th><th>التراكمي</th><th>الباقي</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-h"><h2>عن المشروع</h2><p>المعادلات، والوحدات، وإيه اللي بتعمله الصفحة.</p></div>
+    <div class="about">
+      <div>
+        <p>البيس = الوقت الكلي ÷ المسافة. السرعة = المسافة ÷ الوقت بالساعات. الميل = 1.609344 كيلومتر، والماراثون 42.195 كم ونصف الماراثون 21.0975 كم.</p>
+        <p>الـsplits بتتحسب بضرب البيس في رقم الكيلومتر، والجزء الأخير بيبقى أقصر لو المسافة فيها كسر — عشان كده الزمن التراكمي لآخر صف بيساوي الوقت الكلي بالظبط.</p>
+        <p>كل الحسابات في المتصفح، مفيش أي بيانات بتتبعت لأي مكان، ومفيش تسجيل ولا حسابات.</p>
+      </div>
+      <div>
+        <div class="note">
+          <b>إيه اللي تقدر تعمله هنا</b>
+          <p>1. تحسب البيس والسرعة من أي مسافة ووقت.<br>
+          2. تحوّل بين كيلومتر وميل في نفس الحساب.<br>
+          3. تشوف توقع زمنك في 5K و10K ونصف وماراثون.<br>
+          4. تعرف البيس المطلوب لهدف معين.<br>
+          5. تتابع الـsplits كيلومتر بكيلومتر.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div class="who"><div class="ak" style="width:30px;height:30px;border-radius:9px;font-size:11px">AK</div><span>Eng Amer Karim · AK125</span></div>
+    <div>سباق — حاسبة البيس والسرعة والتوقعات · <span id="yr">2026</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var MILE = 1.609344;
+  var $ = function(id){ return document.getElementById(id); };
+  var state = {sound:false};
+
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+
+  function clock(sec){
+    var s = Math.round(sec);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return h > 0 ? (h + ":" + pad2(m) + ":" + pad2(ss)) : (m + ":" + pad2(ss));
+  }
+
+  function numv(id){
+    var v = parseFloat($(id).value);
+    return (isNaN(v) || v < 0) ? 0 : v;
+  }
+
+  function compute(){
+    var dist = numv("dist");
+    var unit = $("unit").value;
+    var km = unit === "mi" ? dist * MILE : dist;
+    var tsec = numv("hh") * 3600 + numv("mm") * 60 + numv("ss");
+    var pace = (km > 0 && tsec > 0) ? tsec / km : 0;
+    var speed = (tsec > 0 && km > 0) ? km / (tsec / 3600) : 0;
+    var speedMi = speed / MILE;
+    return {dist:dist, unit:unit, km:km, tsec:tsec, pace:pace, speed:speed, speedMi:speedMi,
+      paceMi: pace * MILE};
+  }
+
+  function render(){
+    var d = compute();
+    var ok = d.km > 0 && d.tsec > 0;
+
+    $("kPace").textContent = ok ? clock(d.pace) : "—";
+    $("kPaceMi").textContent = ok ? clock(d.paceMi) : "—";
+    $("kSpeed").textContent = ok ? (Math.round(d.speed * 100) / 100).toFixed(2) + " كم/س" : "—";
+    $("kSpeedMi").textContent = ok ? (Math.round(d.speedMi * 100) / 100).toFixed(2) + " ميل/س" : "—";
+    $("kKm").textContent = (Math.round(d.km * 1000) / 1000) + " كم";
+    $("kTime").textContent = d.tsec > 0 ? clock(d.tsec) : "—";
+
+    $("stPace").textContent = ok ? clock(d.pace) : "—";
+    $("stSpeed").textContent = ok ? (Math.round(d.speed * 10) / 10).toFixed(1) : "—";
+    $("badge").textContent = (Math.round(d.km * 10) / 10) + " كم";
+    $("cap").textContent = ok
+      ? (Math.round(d.km * 100) / 100) + " كم في " + clock(d.tsec) + " — بيس " + clock(d.pace) + " للكيلومتر"
+      : "اكتب مسافة ووقت";
+
+    var targets = [["p5",5],["p10",10],["p21",21.0975],["p42",42.195]];
+    targets.forEach(function(t){
+      $(t[0]).textContent = ok ? clock(d.pace * t[1]) : "—";
+    });
+    $("stFull").textContent = ok ? clock(d.pace * 42.195) : "—";
+
+    $("q5").textContent = clock(25 * 60 / 5) + " /كم";
+    $("q42").textContent = clock(4 * 3600 / 42.195) + " /كم";
+
+    // splits
+    var tb = $("tbody");
+    tb.innerHTML = "";
+    if(!ok){ return; }
+    var total = Math.round(d.km * 1000) / 1000;
+    var n = Math.floor(total);
+    var rows = [], i, cum, part, remain;
+    for(i = 1; i <= n; i++){
+      cum = d.pace * i;
+      rows.push({label:i + " كم", part:d.pace, cum:cum, remain:d.tsec - cum});
+    }
+    var frac = total - n;
+    if(frac > 0.001){
+      cum = d.tsec;
+      rows.push({label:n + " + " + (Math.round(frac * 1000) / 1000) + " كم", part:d.tsec - d.pace * n, cum:cum, remain:0});
+    }
+    if(rows.length > 60){ rows = rows.slice(0, 60); }
+    rows.forEach(function(r, idx){
+      var tr = document.createElement("tr");
+      if(idx === rows.length - 1) tr.className = "hi";
+      tr.innerHTML = '<td>' + r.label + '</td><td class="tnum">' + clock(r.part) + '</td><td class="tnum">' + clock(r.cum) + '</td><td class="tnum">' + clock(Math.max(0, r.remain)) + '</td>';
+      tb.appendChild(tr);
+    });
+    $("kSplits").textContent = rows.length;
+    $("kLast").textContent = rows.length ? clock(rows[rows.length - 1].part) : "—";
+    $("hint").textContent = "آخر زمن تراكمي في الجدول = " + clock(rows.length ? rows[rows.length - 1].cum : 0) + " والوقت الكلي = " + clock(d.tsec) + ".";
+  }
+
+  // ---------- sound ----------
+  var ac = null;
+  function tick(){
+    if(!state.sound) return;
+    try{
+      if(!ac){ var AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
+      if(ac.state === "suspended"){ ac.resume(); }
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "square"; o.frequency.setValueAtTime(520, t);
+      o.frequency.exponentialRampToValueAtTime(760, t + 0.08);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.09, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.14);
+    }catch(e){}
+  }
+
+  function setSound(on){
+    state.sound = on;
+    $("sndBtn").setAttribute("aria-pressed", on ? "true" : "false");
+    $("sndTxt").textContent = on ? "صوت: مفتوح" : "صوت: مقفول";
+    if(on) tick();
+  }
+
+  // ---------- wiring ----------
+  ["dist","hh","mm","ss"].forEach(function(id){ $(id).addEventListener("input", render); });
+  $("unit").addEventListener("change", render);
+  $("goBtn").addEventListener("click", function(){ render(); tick(); });
+  $("r5").addEventListener("click", function(){ $("dist").value = 5; $("unit").value = "km"; render(); tick(); });
+  $("r10").addEventListener("click", function(){ $("dist").value = 10; $("unit").value = "km"; render(); tick(); });
+  $("r21").addEventListener("click", function(){ $("dist").value = 21.0975; $("unit").value = "km"; render(); tick(); });
+  $("r42").addEventListener("click", function(){ $("dist").value = 42.195; $("unit").value = "km"; render(); tick(); });
+  $("sndBtn").addEventListener("click", function(){ setSound(!state.sound); });
+  $("yr").textContent = new Date().getFullYear();
+  render();
+
+  // verification hook
+  window.__sibaq = {
+    set: function(dist, unit, h, m, s){
+      if(typeof dist === "number") $("dist").value = dist;
+      if(unit) $("unit").value = unit;
+      if(typeof h === "number") $("hh").value = h;
+      if(typeof m === "number") $("mm").value = m;
+      if(typeof s === "number") $("ss").value = s;
+      render();
+      return window.__sibaq.state();
+    },
+    state: function(){
+      var d = compute();
+      var rows = document.querySelectorAll("#tbody tr");
+      var lastCum = rows.length ? rows[rows.length - 1].children[2].textContent : null;
+      return {
+        km: Math.round(d.km * 1000) / 1000,
+        totalSec: d.tsec,
+        paceSec: Math.round(d.pace * 100) / 100,
+        pace: clock(d.pace),
+        paceMi: clock(d.paceMi),
+        speedKmh: Math.round(d.speed * 100) / 100,
+        speedMph: Math.round(d.speedMi * 100) / 100,
+        p5: clock(d.pace * 5), p10: clock(d.pace * 10),
+        pHalf: clock(d.pace * 21.0975), pFull: clock(d.pace * 42.195),
+        splits: rows.length,
+        lastCumulative: lastCum,
+        lastPart: $("kLast").textContent
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
